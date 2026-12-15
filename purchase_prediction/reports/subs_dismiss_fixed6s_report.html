@@ -1,0 +1,273 @@
+<title>Subs Close — Mốc 6s</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#eef2ef;
+    --surface:#ffffff;
+    --surface-2:#e5ebe6;
+    --ink:#16211d;
+    --ink-muted:#57645f;
+    --ink-faint:#8b968f;
+    --line:#d7ded9;
+    --accent:#a8660c;
+    --accent-ink:#7a4a08;
+    --good:#2e7d5b;
+    --good-bg:#e3f1e9;
+    --bad:#ac3d2c;
+    --bad-bg:#fbe9e5;
+    --warn:#a8660c;
+    --warn-bg:#f7ecd9;
+    --code-bg:#f2f0e9;
+    --shadow: 0 1px 2px rgba(22,33,29,.06), 0 6px 20px rgba(22,33,29,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101613; --surface:#161f1a; --surface-2:#1d2721; --ink:#e7ece8; --ink-muted:#9aa89f; --ink-faint:#657069;
+      --line:#2a352e; --accent:#e2a03d; --accent-ink:#f0ba66; --good:#5fc78f; --good-bg:#183025;
+      --bad:#e2846e; --bad-bg:#341f1a; --warn:#e2a03d; --warn-bg:#332711; --code-bg:#1c241f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101613; --surface:#161f1a; --surface-2:#1d2721; --ink:#e7ece8; --ink-muted:#9aa89f; --ink-faint:#657069;
+    --line:#2a352e; --accent:#e2a03d; --accent-ink:#f0ba66; --good:#5fc78f; --good-bg:#183025;
+    --bad:#e2846e; --bad-bg:#341f1a; --warn:#e2a03d; --warn-bg:#332711; --code-bg:#1c241f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{ box-sizing:border-box; }
+  body{ background:var(--bg); color:var(--ink); font-family:'IBM Plex Serif', Georgia, 'Noto Serif', serif;
+    line-height:1.65; padding:0 20px; padding-block:48px; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  h1,h2,h3,.mono,.eyebrow,.pill,th,.metaval{ font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; }
+  code,.tag{ font-family:'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+  h1,h2,h3{ text-wrap:balance; margin:0; }
+  p{ margin:0 0 1em; }
+  a{ color:var(--accent-ink); }
+
+  .masthead{ margin-bottom:52px; }
+  .eyebrow{ font-size:12.5px; font-weight:600; letter-spacing:.11em; text-transform:uppercase; color:var(--accent-ink); margin-bottom:14px; }
+  h1.title{ font-size:clamp(30px,5.6vw,42px); font-weight:700; letter-spacing:-.01em; margin-bottom:10px; }
+  .subtitle{ font-size:16.5px; color:var(--ink-muted); margin-bottom:20px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:13px; color:var(--ink-muted); }
+  .meta-row .mono{ font-size:12.5px; }
+  .pill{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:4px 11px;
+    border-radius:100px; background:var(--good-bg); color:var(--good); letter-spacing:.02em; }
+  .pill::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .pill.warn{ background:var(--warn-bg); color:var(--warn); }
+
+  section{ margin-bottom:54px; }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
+  .sec-num{ font-family:'IBM Plex Mono'; font-size:13px; color:var(--ink-faint); font-weight:500; padding-top:3px; flex:none; }
+  h2{ font-size:23px; font-weight:600; letter-spacing:-.005em; }
+  .sec-body{ padding-left:calc(13px + 14px + 0px); }
+  @media (max-width:520px){ .sec-body{ padding-left:0; } }
+
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px 22px; box-shadow:var(--shadow); }
+  .panel + .panel{ margin-top:14px; }
+  .panel-label{ font-size:11.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:10px; }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); }
+  table{ border-collapse:collapse; width:100%; min-width:480px; font-size:13.5px; }
+  th,td{ text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2); }
+  tr:last-child td{ border-bottom:none; }
+  td.mono, td .mono{ font-size:12.5px; }
+  .num{ font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .tag{ display:inline-block; font-size:11px; padding:2px 8px; border-radius:5px; background:var(--surface-2); color:var(--ink-muted); font-weight:500; }
+  .tag.bad{ background:var(--bad-bg); color:var(--bad); }
+  .tag.good{ background:var(--good-bg); color:var(--good); }
+  .row-hi td{ background:color-mix(in srgb, var(--good-bg) 55%, transparent); }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  .stat{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 16px; box-shadow:var(--shadow); }
+  .stat-num{ font-family:'IBM Plex Mono'; font-size:26px; font-weight:600; color:var(--accent-ink); line-height:1.1; }
+  .stat-label{ font-size:12px; color:var(--ink-muted); margin-top:4px; }
+
+  .timeline{ display:flex; flex-direction:column; gap:0; }
+  .tl-row{ display:flex; gap:16px; }
+  .tl-rail{ flex:none; width:20px; display:flex; flex-direction:column; align-items:center; }
+  .tl-dot{ width:11px; height:11px; border-radius:50%; background:var(--accent); margin-top:5px; flex:none; }
+  .tl-line{ flex:1; width:2px; background:var(--line); margin:2px 0; }
+  .tl-body{ padding-bottom:20px; }
+  .tl-row:last-child .tl-body{ padding-bottom:0; }
+  .tl-title{ font-family:'IBM Plex Sans'; font-weight:600; font-size:14px; margin-bottom:3px; }
+  .tl-desc{ font-size:13px; color:var(--ink-muted); }
+
+  .formula{ font-family:'IBM Plex Mono'; font-size:12.5px; line-height:1.75; white-space:pre-wrap;
+    padding:13px 15px; border-radius:8px; background:var(--code-bg); border:1px solid var(--line); color:var(--ink); overflow-x:auto; }
+
+  .callout{ display:flex; gap:12px; padding:14px 16px; border-radius:10px; border:1px solid var(--line); background:var(--surface); }
+  .callout.warn{ background:var(--warn-bg); border-color:color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .callout-mark{ font-family:'IBM Plex Mono'; font-weight:700; flex:none; color:var(--accent-ink); }
+
+  footer{ margin-top:64px; padding-top:20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-faint);
+    display:flex; flex-wrap:wrap; gap:8px 18px; }
+  footer .mono{ font-size:12px; }
+</style>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">Báo cáo kỹ thuật · Subs Close-Button · Bổ sung cho báo cáo D0 Close-Button</div>
+    <h1 class="title">Mốc cố định 6 giây — thay cho vòng lặp 2 giây</h1>
+    <p class="subtitle">Vì sao vòng lặp chấm điểm mỗi 2 giây trên màn subs không phát huy tác dụng như kỳ vọng, và kiến trúc thay thế (1 lần chấm duy nhất tại t=6s) cho kết quả tốt hơn — kèm toàn bộ số liệu kiểm chứng.</p>
+    <div class="meta-row">
+      <span class="pill">Đã kiểm chứng offline — chưa A/B test</span>
+      <span class="mono">river_subs_dismiss_fixed6s_v1</span>
+      <span>·</span>
+      <span>Cập nhật 2026-09-21</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Vấn đề của vòng lặp 2 giây</h2></div>
+    <div class="sec-body">
+      <p>Thiết kế ban đầu: chấm điểm is_lost lại mỗi 2 giây trong lúc user ở màn subs, show nút Close ngay khi điểm vượt ngưỡng. Mục tiêu là để model tận dụng được hành vi thật của user trên màn hình (bấm nút gì, im lặng bao lâu) — không chỉ dựa vào hồ sơ có sẵn từ lúc onboarding.</p>
+      <p>Kiểm tra trên dữ liệu thật cho thấy điều đó <strong>không xảy ra</strong>:</p>
+      <div class="stat-grid" style="margin:16px 0">
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">lần show nút xảy ra ngay t=0s (đo trên 2.158 lần fire, mẫu lớn)</div></div>
+        <div class="stat"><div class="stat-num">84,3%</div><div class="stat-label">vẫn fire tại t=0 dù nâng ngưỡng lên mức khắt khe nhất đã thử</div></div>
+        <div class="stat"><div class="stat-num">0,04–0,16</div><div class="stat-label">trọng số hành vi (click, elapsed_sec) — so với 0,4–1,16 của feature tĩnh</div></div>
+      </div>
+      <p style="margin-top:14px">Nguyên nhân: 16 feature tĩnh (thiết bị, ngôn ngữ, mức tương tác lúc onboarding...) có trọng số lớn hơn hẳn phần hành vi tích lũy trên màn subs. Số phận của gần như mọi visit đã được quyết định từ giây đầu tiên — vòng lặp tồn tại nhưng hầu như không bao giờ cần dùng tới.</p>
+      <div class="panel">
+        <div class="panel-label">AUC đo theo từng checkpoint (2.870 visit, dữ liệu sạch)</div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Checkpoint</th><th class="num">N user còn "sống"</th><th class="num">Mất user</th><th class="num">AUC</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">0s</td><td class="num">2.870 (100%)</td><td class="num">0%</td><td class="num mono">0,586</td></tr>
+              <tr><td class="mono">4s</td><td class="num">2.747 (95,7%)</td><td class="num">4,3%</td><td class="num mono">0,591</td></tr>
+              <tr class="row-hi"><td class="mono">6s ← chọn</td><td class="num">2.638 (91,9%)</td><td class="num">8,1%</td><td class="num mono">0,592</td></tr>
+              <tr><td class="mono">10s</td><td class="num">2.372 (82,6%)</td><td class="num">17,4%</td><td class="num mono">0,584</td></tr>
+              <tr><td class="mono">14s</td><td class="num">2.065 (72,0%)</td><td class="num">28,0%</td><td class="num mono">0,579</td></tr>
+              <tr><td class="mono">20s</td><td class="num">1.662 (57,9%)</td><td class="num">42,1%</td><td class="num mono">0,570</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:12px 0 0; font-size:13px; color:var(--ink-muted)">AUC đạt đỉnh sớm (4–6s), rồi giảm dần — trong khi tỷ lệ "mất user" (visit đã kết thúc trước khi tới checkpoint đó) tăng rất nhanh. Chờ lâu hơn không những không giúp gì, mà còn mất thêm user. 6 giây là điểm cân bằng tốt nhất: AUC gần đỉnh, chỉ mất 8,1%.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Kiến trúc mới: 1 lần chấm duy nhất tại t=6s</h2></div>
+    <div class="sec-body">
+      <div class="panel" style="max-width:680px">
+        <div class="timeline">
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-title">ob_done — hoàn tất onboarding</div>
+              <div class="tl-desc">Chốt xong 10 feature tĩnh dùng chung is_lost/will_pay. CHƯA chấm gì — cả 2 model đều chờ tới t=6s.</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-title">t = 0s — paywall subs hiện lần đầu</div>
+              <div class="tl-desc">Bắt đầu đếm hành vi (click nút subs). Nút Close giữ mờ.</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot" style="background:var(--good)"></div></div>
+            <div class="tl-body"><div class="tl-title">t = 6s — mốc chấm điểm DUY NHẤT, CẢ 2 MODEL</div>
+              <div class="tl-desc">Chấm is_lost (23 feature: 16 tĩnh + hành vi 6 giây đầu) VÀ will_pay_7d (11 feature: 10 tĩnh + 1 hành vi — số lần click nút subs trong 6 giây đầu) cùng lúc. Vượt ngưỡng is_lost AND will_pay đạt điều kiện → làm rõ nút. Không chấm lại nữa — visit ngắn hơn 6s không được đánh giá.</div></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:14px; font-size:13.5px; color:var(--ink-muted)">Khác biệt so với mốc 10s cố định từng dùng trước đây trong pipeline D0 gốc: 6s được chọn dựa trên đo thực nghiệm trên đúng dữ liệu và model hiện tại, không phải số cố định chọn tay.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Bộ feature đã chuẩn hóa</h2></div>
+    <div class="sec-body">
+      <p>Áp dụng thống nhất: gom nhóm field cardinality cao (thay cho one-hot hàng trăm giá trị), loại field dư thừa, cap outlier — xác nhận từng thay đổi bằng ablation (bỏ từng feature, đo AUC thay đổi) trước khi giữ lại.</p>
+      <div class="panel">
+        <div class="panel-label">is_lost — 23 feature (đã bỏ elapsed_sec vì giờ là hằng số = 6)</div>
+        <p style="margin:0; font-size:13.5px">16 feature tĩnh (đã sửa: <code>language</code> 802 giá trị → <code>language_tier</code> 4 giá trị; <code>sub_continent</code> 23 giá trị → <code>continent_bucket</code> 6 giá trị; bỏ <code>market_tier</code>/<code>acq_media_source</code> dư thừa; cap <code>total_engagement_ms</code> tại p99) + 4 feature hành vi đo tại đúng t=6s (số lần click, thời điểm click đầu/cuối, nút cuối đã bấm) + 3 feature đếm theo từng loại nút.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-label">will_pay_7d — 11 feature (bộ feature RIÊNG, khác is_lost)</div>
+        <p style="margin:0; font-size:13.5px">Ablation cho will_pay cho kết quả <strong>ngược với is_lost</strong>: <code>language_tier</code> lại gây hại (bỏ ra AUC +0,045), còn <code>continent_bucket</code> là feature hữu ích nhất (bỏ ra AUC −0,063). Bộ cuối: <code>onboarding_duration_sec</code>, <code>n_user_engagement_events</code>, <code>time_on_permission_sec</code>, <code>device_generation</code>, <code>is_pro_model</code>, <code>is_high_end_device</code>, <code>has_clicked_any_button</code>, <code>n_subs_btn_clicks_6s</code>, <code>att_status</code>, <code>permission_status</code>, <code>continent_bucket</code>. <code>n_subs_btn_clicks_6s</code> sửa lại từ bản gốc dùng cửa sổ 10 giây sau khi vào màn subs (lệch mốc với is_lost) — đổi thành đúng cửa sổ 6 giây để cả 2 model chấm chung 1 mốc, đã retrain + validate lại, Recall/Precision không đổi đáng kể (xem mục 04).</p>
+      </div>
+      <div class="table-scroll" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Model</th><th class="num">Feature ban đầu</th><th class="num">Feature cuối</th><th class="num">AUC trước</th><th class="num">AUC sau</th></tr></thead>
+          <tbody>
+            <tr><td>is_lost</td><td class="num">26</td><td class="num">23</td><td class="num mono">0,569</td><td class="num mono">0,598 (test tại t=6s)</td></tr>
+            <tr><td>will_pay_7d</td><td class="num">17</td><td class="num">11</td><td class="num mono">0,767</td><td class="num mono">0,830</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Kết quả kiểm chứng — walk-forward 3 giai đoạn</h2></div>
+    <div class="sec-body">
+      <p>Không chỉ đo 1 lần: train lại và test trên 3 giai đoạn lịch sử độc lập (mỗi lần chỉ dùng dữ liệu <em>trước</em> giai đoạn test, giống triển khai thật) để xác nhận kết quả không phải ngẫu nhiên của 1 lần chia dữ liệu.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Fold</th><th>Giai đoạn test</th><th class="num">Recall</th><th class="num">Precision</th><th class="num">% mất / tổng visit</th></tr></thead>
+          <tbody>
+            <tr><td>Fold C</td><td class="mono">24/07 → 07/08</td><td class="num mono">64,0%</td><td class="num mono">59,4%</td><td class="num mono">19,3%</td></tr>
+            <tr><td>Fold B</td><td class="mono">07/08 → 21/08</td><td class="num mono">66,1%</td><td class="num mono">50,9%</td><td class="num mono">15,8%</td></tr>
+            <tr class="row-hi"><td>Fold A</td><td class="mono">21/08 → 04/09</td><td class="num mono">64,0%</td><td class="num mono">55,2%</td><td class="num mono">18,1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px; font-size:13.5px; color:var(--ink-muted)">Recall ổn định (64,0–66,1%, chênh 2,1 điểm). Precision dao động hơn (50,9–59,4%) do base rate is_lost thay đổi theo giai đoạn (46,6–53,7%). Không có fold nào lệch bất thường — đủ cơ sở tin kết quả không phải trùng hợp.</p>
+      <div class="stat-grid" style="margin-top:16px">
+        <div class="stat"><div class="stat-num">~58</div><div class="stat-label">lần show nút / 100 user vào màn subs</div></div>
+        <div class="stat"><div class="stat-num">~32</div><div class="stat-label">show ĐÚNG / 100 user</div></div>
+        <div class="stat"><div class="stat-num">~18</div><div class="stat-label">rời bỏ mà KHÔNG được show / 100 user</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-label">Phân rã 18 user bị bỏ sót (fold A, chi tiết nhất)</div>
+        <p style="margin:0; font-size:13.5px"><strong>~13 người</strong> vì is_lost tự nó chưa đủ mạnh (có chủ đích — ngưỡng chọn theo target-recall 80%). <strong>~5 người</strong> vì đã bắt đúng nhưng bị will_pay filter loại lại — phần này giảm được sau khi retrain will_pay đúng cohort + ablation (từ ~9 người xuống ~5 người trên thang 100).</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Kiểm tra rủi ro doanh thu</h2></div>
+    <div class="sec-body">
+      <p>Câu hỏi quan trọng nhất về mặt kinh doanh: trong số user ĐƯỢC show nút, bao nhiêu người thực ra sẽ mua?</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Nhóm</th><th class="num">Tổng user</th><th class="num">Có mua thật trong 7 ngày</th><th class="num">Tỷ lệ</th></tr></thead>
+          <tbody>
+            <tr class="row-hi"><td>Được show nút</td><td class="num">1.553</td><td class="num">2</td><td class="num mono">0,13%</td></tr>
+            <tr><td>Không show nút</td><td class="num">1.085</td><td class="num">6</td><td class="num mono">0,55%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px; font-size:13.5px">Tỷ lệ mua trong nhóm được show nút thấp hơn <strong>4,3 lần</strong> so với nhóm không show — xác nhận will_pay filter đang bảo vệ đúng doanh thu. Đã kiểm tra riêng: mọi trường hợp mua đều là mua thật (<code>purchase_real_7d</code>), không có case "chỉ trial rồi không mua" nào trong dữ liệu này.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Giới hạn còn tồn đọng</h2></div>
+    <div class="sec-body">
+      <div class="callout warn">
+        <span class="callout-mark">!</span>
+        <div>
+          <p style="margin:0 0 8px"><strong>Toàn bộ số liệu trên là hồi cứu (offline), chưa phải kiểm chứng production.</strong> 4 giới hạn cụ thể:</p>
+          <p style="margin:0 0 6px; font-size:13.5px">1. <strong>Chưa A/B test thật</strong> — chưa từng chạy nút Close thật với user thật đang dùng app.</p>
+          <p style="margin:0 0 6px; font-size:13.5px">2. <strong>Vấn đề confound chưa giải quyết</strong> — toàn bộ dữ liệu train ở điều kiện "nút luôn ẩn"; is_lost có thể một phần phản ánh chính việc ẩn nút (gây rời bỏ), không hoàn toàn là đặc điểm vốn có của user.</p>
+          <p style="margin:0 0 6px; font-size:13.5px">3. <strong>is_lost đo qua ~17 ngày kể từ cuối tập test</strong> — vẫn có khả năng nhỏ một số nhãn "is_lost=1" sẽ đổi thành 0 nếu user quay lại muộn hơn.</p>
+          <p style="margin:0; font-size:13.5px">4. <strong>Chưa xác nhận client-side</strong> — chưa kiểm tra app iOS tính đúng y hệt 23+11 feature này khi chạy on-device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">build_subs_dismiss_1s_dataset.py</span>
+    <span class="mono">river_subs_dismiss_fixed6s_islost.pkl</span>
+    <span class="mono">river_willpay_pruned11.pkl</span>
+    <span>·</span>
+    <span>River 0.22.0 · dữ liệu 2026-04-16 → 2026-09-04</span>
+  </footer>
+
+</div>

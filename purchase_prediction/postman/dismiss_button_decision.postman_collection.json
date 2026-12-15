@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "D0 Dismiss-Button Decision API",
+    "description": "GET /v1/dismiss-button-decision (River is_lost model). 14 feature query params (features/feature_engineering.py D0_DISMISS_FEATURE_COLS MINUS sub_continent/market_tier, which the server resolves itself from the CF-IPCountry header — see api/geo_from_ip.py). Set the CF-IPCountry header explicitly on each request to control market_tier/sub_continent in tests; without it (or off Cloudflare) they resolve to unknown/''. All requests use collection variables {{baseUrl}} and {{apiKey}}. baseUrl currently points at a Cloudflare Quick Tunnel (ephemeral, no uptime guarantee, no Cloudflare account) — its URL changes every time the tunnel process restarts on the server; if requests stop resolving, ask for the current tunnel URL and update baseUrl here. Not for production use. Score/threshold numbers in example descriptions are a snapshot from whenever they were last run — the model retrains and the threshold moves, so re-run rather than trusting the stale number.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://deserve-activated-spyware-midlands.trycloudflare.com" },
+    { "key": "apiKey", "value": "test-key" }
+  ],
+  "item": [
+    {
+      "name": "Health check (no auth)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/v1/health", "host": ["{{baseUrl}}"], "path": ["v1", "health"] }
+      }
+    },
+    {
+      "name": "Dismiss-button decision — blank template",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" },
+          { "key": "CF-IPCountry", "value": "", "description": "ISO 3166-1 alpha-2, e.g. VN/US/BR/DE. Leave blank to test the no-header fallback (market_tier=unknown, sub_continent='')." }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=&onboarding_duration_sec=&n_user_engagement_events=&total_engagement_ms=&time_on_permission_sec=&ios_major_version=&device_generation=&is_pro_model=&is_high_end_device=&has_clicked_any_button=&att_status=&acq_media_source=&last_clicked_button=&permission_status=&language=",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [
+            { "key": "user_id", "value": "", "description": "user_pseudo_id (string, any unique id for testing)" },
+            { "key": "onboarding_duration_sec", "value": "", "description": "float — seconds from first_open to ob_done" },
+            { "key": "n_user_engagement_events", "value": "", "description": "int — count of user_engagement events before ob_done" },
+            { "key": "total_engagement_ms", "value": "", "description": "float — sum(engagement_time) before ob_done" },
+            { "key": "time_on_permission_sec", "value": "", "description": "float — ob_done_ts minus first onboarding_step ep_step_name=permission; -1 if permission step never seen" },
+            { "key": "ios_major_version", "value": "", "description": "int, e.g. 17" },
+            { "key": "device_generation", "value": "", "description": "int — parsed from iPhoneX,Y identifier (the X)" },
+            { "key": "is_pro_model", "value": "", "description": "0 or 1" },
+            { "key": "is_high_end_device", "value": "", "description": "0 or 1 — device_generation >= 14" },
+            { "key": "has_clicked_any_button", "value": "", "description": "0 or 1 — any click_btn_ev before ob_done" },
+            { "key": "att_status", "value": "", "description": "authorized | denied | restricted | notDetermined | not_resolved" },
+            { "key": "acq_media_source", "value": "", "description": "organic | google | moloco | apple_search | tiktok | paid_other | unknown" },
+            { "key": "last_clicked_button", "value": "", "description": "e.g. none | IntroduceMain_rate_btn_rate | subs_btn_buy_weekly" },
+            { "key": "permission_status", "value": "", "description": "noti_location | location | noti | none" },
+            { "key": "language", "value": "", "description": "device locale, e.g. vi-vn" }
+          ]
+        },
+        "description": "sub_continent and market_tier are NOT query params — set them via the CF-IPCountry header above instead (server resolves them, see api/geo_from_ip.py)."
+      }
+    },
+    {
+      "name": "Example — engaged profile, CF-IPCountry=US (high market_tier)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" },
+          { "key": "CF-IPCountry", "value": "US" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=example_us_engaged&onboarding_duration_sec=6.2&n_user_engagement_events=3&total_engagement_ms=4200&time_on_permission_sec=3.1&ios_major_version=17&device_generation=17&is_pro_model=1&is_high_end_device=1&has_clicked_any_button=0&att_status=authorized&acq_media_source=google&last_clicked_button=none&permission_status=noti_location&language=en-us",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [
+            { "key": "user_id", "value": "example_us_engaged" },
+            { "key": "onboarding_duration_sec", "value": "6.2" },
+            { "key": "n_user_engagement_events", "value": "3" },
+            { "key": "total_engagement_ms", "value": "4200" },
+            { "key": "time_on_permission_sec", "value": "3.1" },
+            { "key": "ios_major_version", "value": "17" },
+            { "key": "device_generation", "value": "17" },
+            { "key": "is_pro_model", "value": "1" },
+            { "key": "is_high_end_device", "value": "1" },
+            { "key": "has_clicked_any_button", "value": "0" },
+            { "key": "att_status", "value": "authorized" },
+            { "key": "acq_media_source", "value": "google" },
+            { "key": "last_clicked_button", "value": "none" },
+            { "key": "permission_status", "value": "noti_location" },
+            { "key": "language", "value": "en-us" }
+          ]
+        },
+        "description": "CF-IPCountry=US -> server resolves sub_continent='Northern America', market_tier='high'. NOTE: real data shows market_tier=high correlates with a HIGHER is_lost rate (60.2%) than market_tier=low (42.9%) — counter-intuitive but that's what the model learned from real outcomes, not a bug. Re-run to see the current score/threshold; don't trust a number written here as still current."
+      }
+    },
+    {
+      "name": "Example — same profile, CF-IPCountry=VN (low market_tier)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" },
+          { "key": "CF-IPCountry", "value": "VN" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=example_vn_engaged&onboarding_duration_sec=6.2&n_user_engagement_events=3&total_engagement_ms=4200&time_on_permission_sec=3.1&ios_major_version=17&device_generation=17&is_pro_model=1&is_high_end_device=1&has_clicked_any_button=0&att_status=authorized&acq_media_source=google&last_clicked_button=none&permission_status=noti_location&language=vi-vn",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [
+            { "key": "user_id", "value": "example_vn_engaged" },
+            { "key": "onboarding_duration_sec", "value": "6.2" },
+            { "key": "n_user_engagement_events", "value": "3" },
+            { "key": "total_engagement_ms", "value": "4200" },
+            { "key": "time_on_permission_sec", "value": "3.1" },
+            { "key": "ios_major_version", "value": "17" },
+            { "key": "device_generation", "value": "17" },
+            { "key": "is_pro_model", "value": "1" },
+            { "key": "is_high_end_device", "value": "1" },
+            { "key": "has_clicked_any_button", "value": "0" },
+            { "key": "att_status", "value": "authorized" },
+            { "key": "acq_media_source", "value": "google" },
+            { "key": "last_clicked_button", "value": "none" },
+            { "key": "permission_status", "value": "noti_location" },
+            { "key": "language", "value": "vi-vn" }
+          ]
+        },
+        "description": "Identical feature vector to the US example above, only CF-IPCountry (and language) differ -> sub_continent='Southeast Asia', market_tier='low'. Compare this request's score against the US one to isolate the geo/market_tier effect alone."
+      }
+    },
+    {
+      "name": "Example — low-engagement profile, no CF-IPCountry header (LAN/no-Cloudflare fallback)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=example_no_header&onboarding_duration_sec=15&n_user_engagement_events=1&total_engagement_ms=1200&time_on_permission_sec=1.0&ios_major_version=13&device_generation=11&is_pro_model=0&is_high_end_device=0&has_clicked_any_button=0&att_status=not_resolved&acq_media_source=unknown&last_clicked_button=none&permission_status=none&language=vi-vn",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [
+            { "key": "user_id", "value": "example_no_header" },
+            { "key": "onboarding_duration_sec", "value": "15" },
+            { "key": "n_user_engagement_events", "value": "1" },
+            { "key": "total_engagement_ms", "value": "1200" },
+            { "key": "time_on_permission_sec", "value": "1.0" },
+            { "key": "ios_major_version", "value": "13" },
+            { "key": "device_generation", "value": "11" },
+            { "key": "is_pro_model", "value": "0" },
+            { "key": "is_high_end_device", "value": "0" },
+            { "key": "has_clicked_any_button", "value": "0" },
+            { "key": "att_status", "value": "not_resolved" },
+            { "key": "acq_media_source", "value": "unknown" },
+            { "key": "last_clicked_button", "value": "none" },
+            { "key": "permission_status", "value": "none" },
+            { "key": "language", "value": "vi-vn" }
+          ]
+        },
+        "description": "No CF-IPCountry header sent -> sub_continent='', market_tier='unknown'. This is what a request looks like when NOT going through the Cloudflare Tunnel (e.g. hitting the LAN IP directly) — verify it still returns a valid decision, not an error."
+      }
+    },
+    {
+      "name": "Bad API key (expect 401)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Api-Key", "value": "wrong-key" }],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=x&onboarding_duration_sec=1&n_user_engagement_events=1&total_engagement_ms=1&time_on_permission_sec=1&ios_major_version=17&device_generation=15&is_pro_model=0&is_high_end_device=1&has_clicked_any_button=0&att_status=authorized&acq_media_source=unknown&last_clicked_button=none&permission_status=none&language=vi-vn",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [
+            { "key": "user_id", "value": "x" },
+            { "key": "onboarding_duration_sec", "value": "1" },
+            { "key": "n_user_engagement_events", "value": "1" },
+            { "key": "total_engagement_ms", "value": "1" },
+            { "key": "time_on_permission_sec", "value": "1" },
+            { "key": "ios_major_version", "value": "17" },
+            { "key": "device_generation", "value": "15" },
+            { "key": "is_pro_model", "value": "0" },
+            { "key": "is_high_end_device", "value": "1" },
+            { "key": "has_clicked_any_button", "value": "0" },
+            { "key": "att_status", "value": "authorized" },
+            { "key": "acq_media_source", "value": "unknown" },
+            { "key": "last_clicked_button", "value": "none" },
+            { "key": "permission_status", "value": "none" },
+            { "key": "language", "value": "vi-vn" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Missing param (expect 422)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Api-Key", "value": "{{apiKey}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/v1/dismiss-button-decision?user_id=x",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "dismiss-button-decision"],
+          "query": [{ "key": "user_id", "value": "x" }]
+        }
+      }
+    },
+    {
+      "name": "[Admin] Reload model artifact",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-Api-Key", "value": "{{apiKey}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/dismiss-model/reload", "host": ["{{baseUrl}}"], "path": ["v1", "dismiss-model", "reload"] }
+      }
+    }
+  ]
+}

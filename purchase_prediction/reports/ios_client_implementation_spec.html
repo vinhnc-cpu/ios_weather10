@@ -1,0 +1,514 @@
+<title>iOS Weather10 – Triển khai hiển thị rõ nút Close ở màn hình Subs sau Onboarding</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#eef2ef; --surface:#ffffff; --surface-2:#e5ebe6; --ink:#16211d; --ink-muted:#57645f; --ink-faint:#8b968f;
+    --line:#d7ded9; --accent:#a8660c; --accent-ink:#7a4a08; --good:#2e7d5b; --good-bg:#e3f1e9;
+    --bad:#ac3d2c; --bad-bg:#fbe9e5; --warn:#a8660c; --warn-bg:#f7ecd9; --code-bg:#f2f0e9;
+    --shadow: 0 1px 2px rgba(22,33,29,.06), 0 6px 20px rgba(22,33,29,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101613; --surface:#161f1a; --surface-2:#1d2721; --ink:#e7ece8; --ink-muted:#9aa89f; --ink-faint:#657069;
+      --line:#2a352e; --accent:#e2a03d; --accent-ink:#f0ba66; --good:#5fc78f; --good-bg:#183025;
+      --bad:#e2846e; --bad-bg:#341f1a; --warn:#e2a03d; --warn-bg:#332711; --code-bg:#1c241f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101613; --surface:#161f1a; --surface-2:#1d2721; --ink:#e7ece8; --ink-muted:#9aa89f; --ink-faint:#657069;
+    --line:#2a352e; --accent:#e2a03d; --accent-ink:#f0ba66; --good:#5fc78f; --good-bg:#183025;
+    --bad:#e2846e; --bad-bg:#341f1a; --warn:#e2a03d; --warn-bg:#332711; --code-bg:#1c241f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  *{ box-sizing:border-box; }
+  body{ background:var(--bg); color:var(--ink); font-family:'IBM Plex Serif', Georgia, 'Noto Serif', serif;
+    line-height:1.65; padding:0 20px; padding-block:48px; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  h1,h2,h3,.mono,.eyebrow,.pill,th{ font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; }
+  code,.tag{ font-family:'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+  h2,h3{ text-wrap:balance; margin:0; }
+  h1{ margin:0; }
+  p{ margin:0 0 1em; }
+  a{ color:var(--accent-ink); }
+
+  .masthead{ margin-bottom:48px; }
+  .eyebrow{ font-size:12.5px; font-weight:600; letter-spacing:.11em; text-transform:uppercase; color:var(--accent-ink); margin-bottom:14px; }
+  h1.title{ font-size:clamp(24px,4vw,34px); font-weight:700; letter-spacing:-.01em; margin-bottom:10px; max-width:none; text-wrap:pretty; }
+  .subtitle{ font-size:16px; color:var(--ink-muted); margin-bottom:18px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--ink-muted); }
+  .pill{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:4px 11px;
+    border-radius:100px; background:var(--good-bg); color:var(--good); }
+  .pill::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  section{ margin-bottom:50px; scroll-margin-top:64px; }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:16px; }
+  .sec-num{ font-family:'IBM Plex Mono'; font-size:13px; color:var(--ink-faint); font-weight:500; padding-top:3px; flex:none; }
+  h2{ font-size:22px; font-weight:600; letter-spacing:-.005em; }
+  h3{ font-size:15.5px; font-weight:600; margin-bottom:8px; }
+  .sec-body{ padding-left:calc(13px + 14px); }
+  @media (max-width:520px){ .sec-body{ padding-left:0; } }
+
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px 20px; box-shadow:var(--shadow); }
+  .panel + .panel{ margin-top:12px; }
+  .panel-label{ font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:9px; }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); }
+  table{ border-collapse:collapse; width:100%; min-width:460px; font-size:13px; }
+  th,td{ text-align:left; padding:9px 13px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2); }
+  tr:last-child td{ border-bottom:none; }
+  td.mono, td .mono{ font-size:12px; }
+  .tag{ display:inline-block; font-size:10.5px; padding:2px 7px; border-radius:5px; background:var(--surface-2); color:var(--ink-muted); font-weight:500; white-space:nowrap; }
+  .tag.is-lost{ background:var(--good-bg); color:var(--good); }
+  .tag.will-pay{ background:var(--warn-bg); color:var(--warn); }
+  .tag.both{ background:var(--surface-2); color:var(--ink); font-weight:600; }
+
+  .formula{ font-family:'IBM Plex Mono'; font-size:12.5px; line-height:1.75; white-space:pre-wrap;
+    padding:14px 16px; border-radius:8px; background:var(--code-bg); border:1px solid var(--line); color:var(--ink); overflow-x:auto; }
+  .formula .op{ color:var(--ink-faint); }
+  .formula .cmt{ color:var(--ink-faint); font-style:italic; }
+
+  .timeline{ display:flex; flex-direction:column; }
+  .tl-row{ display:flex; gap:14px; }
+  .tl-rail{ flex:none; width:18px; display:flex; flex-direction:column; align-items:center; }
+  .tl-dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); margin-top:5px; flex:none; }
+  .tl-line{ flex:1; width:2px; background:var(--line); margin:2px 0; }
+  .tl-body{ padding-bottom:18px; }
+  .tl-row:last-child .tl-body{ padding-bottom:0; }
+  .tl-title{ font-family:'IBM Plex Sans'; font-weight:600; font-size:13.5px; margin-bottom:2px; }
+  .tl-desc{ font-size:12.5px; color:var(--ink-muted); }
+
+  .callout{ display:flex; gap:11px; padding:13px 15px; border-radius:10px; border:1px solid var(--line); background:var(--surface); }
+  .callout.warn{ background:var(--warn-bg); border-color:color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .callout-mark{ font-family:'IBM Plex Mono'; font-weight:700; flex:none; color:var(--accent-ink); }
+  .checklist{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .checklist li{ display:flex; gap:11px; font-size:14px; align-items:flex-start; }
+  .checklist li::before{ content:'☐'; font-family:'IBM Plex Mono'; color:var(--accent-ink); flex:none; font-size:15px; }
+
+  /* flow diagram */
+  .flow{ display:flex; flex-direction:column; gap:0; }
+  .flow-stage{ display:grid; grid-template-columns:120px 1fr; gap:16px; align-items:stretch; }
+  @media (max-width:640px){ .flow-stage{ grid-template-columns:1fr; } }
+  .flow-label{ display:flex; align-items:center; font-family:'IBM Plex Sans'; font-weight:600; font-size:12px;
+    letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); }
+  .flow-box{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; box-shadow:var(--shadow); }
+  .flow-arrow{ display:flex; justify-content:center; padding:6px 0; color:var(--ink-faint); font-family:'IBM Plex Mono'; font-size:16px; }
+  .flow-arrow::before{ content:'↓'; }
+  .pillrow{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .minipill{ font-family:'IBM Plex Mono'; font-size:11px; padding:3px 8px; border-radius:6px; background:var(--surface-2); color:var(--ink-muted); }
+  .minipill.out{ background:var(--good-bg); color:var(--good); font-weight:600; }
+
+  footer{ margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--ink-faint);
+    display:flex; flex-wrap:wrap; gap:8px 16px; }
+
+  /* sticky section nav */
+  html{ scroll-behavior:smooth; }
+  .toc-wrap{ position:sticky; top:0; z-index:20; margin:0 -20px 40px; background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .toc{ max-width:1180px; margin:0 auto; display:flex; gap:4px; overflow-x:auto; padding:10px 20px; scrollbar-width:none; }
+  .toc::-webkit-scrollbar{ display:none; }
+  .toc a{ flex:none; font-family:'IBM Plex Sans'; font-size:12.5px; font-weight:500; color:var(--ink-muted);
+    text-decoration:none; padding:7px 12px; border-radius:100px; white-space:nowrap; transition:background .15s,color .15s; }
+  .toc a:hover{ background:var(--surface-2); color:var(--ink); }
+  .toc a.active{ background:var(--accent); color:#fff; font-weight:600; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .toc a.active{ color:#1a1208; } }
+  :root[data-theme="dark"] .toc a.active{ color:#1a1208; }
+
+  /* model intro cards */
+  .model-cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:640px){ .model-cards{ grid-template-columns:1fr; } }
+  .model-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow:var(--shadow); }
+  .model-card .mc-name{ font-family:'IBM Plex Mono'; font-size:13px; font-weight:600; padding:3px 9px; border-radius:6px; display:inline-block; margin-bottom:10px; }
+  .model-card.ml .mc-name{ background:var(--good-bg); color:var(--good); }
+  .model-card.wp .mc-name{ background:var(--warn-bg); color:var(--warn); }
+  .model-card .mc-q{ font-size:15px; font-weight:600; margin-bottom:6px; }
+  .model-card .mc-a{ font-size:13.5px; color:var(--ink-muted); margin-bottom:10px; }
+  .model-card .mc-rule{ font-size:13px; padding:9px 11px; border-radius:8px; background:var(--surface-2); }
+</style>
+
+<div class="wrap">
+  <div class="masthead">
+    <div class="eyebrow">Spec kỹ thuật · Dành cho dev iOS Client</div>
+    <h1 class="title">iOS Weather10 – Triển khai hiển thị rõ nút Close ở màn hình Subs sau Onboarding</h1>
+    <p class="subtitle">Model nào cần dữ liệu gì, tính theo đúng công thức nào (đối chiếu ClickHouse lúc train), trả về gì cho app quyết định.</p>
+    <div class="meta-row">
+      <span class="pill">Bản đặc tả v1</span>
+      <span class="mono">Ngày tạo: 2026-09-23</span>
+    </div>
+  </div>
+</div>
+
+<div class="toc-wrap">
+  <nav class="toc" id="toc">
+    <a href="#sec-00">00 Giới thiệu</a>
+    <a href="#sec-01">01 Luồng dữ liệu</a>
+    <a href="#sec-02">02 Timeline</a>
+    <a href="#sec-03">03 Cách tính từng field</a>
+    <a href="#sec-04">04 Công thức chấm điểm</a>
+    <a href="#sec-05">05 2 field cần tra bảng</a>
+    <a href="#sec-06">06 Tóm tắt việc cần làm</a>
+  </nav>
+</div>
+
+<div class="wrap">
+
+  <section id="sec-00">
+    <div class="sec-head"><span class="sec-num">00</span><h2>Giới thiệu — 2 model này làm gì</h2></div>
+    <div class="sec-body">
+      <p>Màn hình subscription (paywall) hiện tại nút Close có nhưng hiển thị mờ. Mục tiêu: hiển thị rõ nút Close cho đúng người — hiện rõ cho tất cả thì mất doanh thu từ người định mua, không hiện rõ cho ai thì gây khó chịu cho người không có ý định mua. 2 câu hỏi này được tách thành 2 model độc lập:</p>
+      <div class="model-cards">
+        <div class="model-card ml">
+          <span class="mc-name">is_lost</span>
+          <div class="mc-q">Người này có sắp "bỏ đi" không?</div>
+          <div class="mc-a">Dự đoán user có rơi vào nhóm KHÔNG BAO GIỜ quay lại app nữa hay không — chỉ số thay thế cho "rời bỏ" (iOS không có sự kiện gỡ cài đặt đáng tin cậy).</div>
+          <div class="mc-rule">Điểm CAO → nhiều khả năng rời bỏ → ứng viên để HIỆN nút Close.</div>
+        </div>
+        <div class="model-card wp">
+          <span class="mc-name">will_pay</span>
+          <div class="mc-q">Người này có định MUA trong 7 ngày tới không?</div>
+          <div class="mc-a">Dự đoán khả năng thực hiện 1 giao dịch mua (kể cả dùng thử trial) trong 7 ngày kể từ lúc cài app.</div>
+          <div class="mc-rule">Điểm CAO → có tiềm năng trả tiền → dù is_lost nói gì cũng KHÔNG hiện nút.</div>
+        </div>
+      </div>
+      <p style="margin-top:14px">2 model train riêng, feature riêng, không phụ thuộc nhau. Quyết định cuối = kết hợp AND 2 kết quả — xem mục 01.</p>
+    </div>
+  </section>
+
+  <section id="sec-01">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Luồng dữ liệu tổng quan</h2></div>
+    <div class="sec-body">
+      <p>Cả 2 model chạy 100% trên máy (không gọi API lúc quyết định), đều chấm 1 lần duy nhất tại <strong>t=6s</strong> kể từ lúc vào màn subs.</p>
+
+      <div class="flow">
+        <div class="flow-stage">
+          <div class="flow-label">Input</div>
+          <div class="flow-box">23 feature (mục 03) → is_lost
+            <div class="pillrow"><span class="minipill">onboarding_duration_sec</span><span class="minipill">att_status</span><span class="minipill">...21 field khác</span></div>
+          </div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-stage">
+          <div class="flow-label">Model is_lost</div>
+          <div class="flow-box">Công thức sigmoid (mục 04) → 1 số thực 0..1
+            <div class="pillrow"><span class="minipill out">is_lost_score</span></div>
+          </div>
+        </div>
+
+        <div class="flow-stage" style="margin-top:22px">
+          <div class="flow-label">Input</div>
+          <div class="flow-box">11 feature — tập con của 23 feature trên (mục 03) → will_pay
+            <div class="pillrow"><span class="minipill">onboarding_duration_sec</span><span class="minipill">continent_bucket</span><span class="minipill">...9 field khác</span></div>
+          </div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-stage">
+          <div class="flow-label">Model will_pay</div>
+          <div class="flow-box">Công thức sigmoid (mục 04) → 1 số thực 0..1
+            <div class="pillrow"><span class="minipill out">will_pay_score</span></div>
+          </div>
+        </div>
+
+        <div class="flow-stage" style="margin-top:22px">
+          <div class="flow-label">Gộp lại</div>
+          <div class="flow-box"><code>is_lost_score ≥ threshold_is_lost</code> AND <code>will_pay_score &lt; threshold_will_pay</code>
+            <div class="pillrow"><span class="minipill out">show_close_button (true/false)</span></div>
+          </div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-stage">
+          <div class="flow-label">App làm gì</div>
+          <div class="flow-box">
+            <code>true</code> → làm rõ nút Close, tại t=6s.<br>
+            <code>false</code> → giữ mờ, không chấm lại.
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:26px">Bảng tra nhanh — 23 cột input</h3>
+      <p style="font-size:13.5px; margin-bottom:10px">Chi tiết cách tính từng cột (đối chiếu ClickHouse) xem mục 03.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Tên cột</th><th>Dùng cho</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">onboarding_duration_sec</td><td><span class="tag both">cả 2</span></td><td>Thời gian hoàn tất onboarding (giây)</td><td class="mono">42.3</td></tr>
+            <tr><td class="mono">n_user_engagement_events</td><td><span class="tag both">cả 2</span></td><td>Số sự kiện tương tác trong lúc onboarding</td><td class="mono">5</td></tr>
+            <tr><td class="mono">total_engagement_ms</td><td><span class="tag is-lost">is_lost</span></td><td>Tổng thời gian foreground trước khi xong onboarding (ms)</td><td class="mono">18500</td></tr>
+            <tr><td class="mono">time_on_permission_sec</td><td><span class="tag both">cả 2</span></td><td>Thời gian còn lại từ màn xin quyền tới lúc xong onboarding</td><td class="mono">12.1</td></tr>
+            <tr><td class="mono">ios_major_version</td><td><span class="tag is-lost">is_lost</span></td><td>Phiên bản iOS chính</td><td class="mono">17</td></tr>
+            <tr><td class="mono">device_generation</td><td><span class="tag both">cả 2</span></td><td>Số thế hệ máy</td><td class="mono">15</td></tr>
+            <tr><td class="mono">is_pro_model</td><td><span class="tag both">cả 2</span></td><td>Có phải dòng máy Pro/Pro Max</td><td class="mono">1</td></tr>
+            <tr><td class="mono">is_high_end_device</td><td><span class="tag both">cả 2</span></td><td>Máy đời mới (thế hệ ≥14)</td><td class="mono">1</td></tr>
+            <tr><td class="mono">has_clicked_any_button</td><td><span class="tag both">cả 2</span></td><td>Có bấm nút nào trước khi xong onboarding</td><td class="mono">0</td></tr>
+            <tr><td class="mono">att_status</td><td><span class="tag both">cả 2</span></td><td>Trạng thái cho phép theo dõi quảng cáo (ATT)</td><td class="mono">"denied"</td></tr>
+            <tr><td class="mono">permission_status</td><td><span class="tag both">cả 2</span></td><td>Trạng thái quyền vị trí/thông báo</td><td class="mono">"location"</td></tr>
+            <tr><td class="mono">last_clicked_button</td><td><span class="tag is-lost">is_lost</span></td><td>Tên nút bấm gần nhất trước khi xong onboarding</td><td class="mono">"none"</td></tr>
+            <tr><td class="mono">language_tier</td><td><span class="tag is-lost">is_lost</span></td><td>Nhóm ngôn ngữ/thị trường</td><td class="mono">"high"</td></tr>
+            <tr><td class="mono">continent_bucket</td><td><span class="tag both">cả 2</span></td><td>Nhóm châu lục</td><td class="mono">"Asia"</td></tr>
+            <tr><td class="mono">n_subs_btn_clicks_so_far<br><span style="font-weight:400">(will_pay: <code style="font-size:11px">n_subs_btn_clicks_6s</code>)</span></td><td><span class="tag both">cả 2</span></td><td>Số lần bấm 1 trong 5 nút subs, trong 6 giây đầu</td><td class="mono">2</td></tr>
+            <tr><td class="mono">time_to_first_subs_click_sec</td><td><span class="tag is-lost">is_lost</span></td><td>Số giây tới lần bấm ĐẦU TIÊN</td><td class="mono">3.2</td></tr>
+            <tr><td class="mono">sec_since_last_subs_click</td><td><span class="tag is-lost">is_lost</span></td><td>Số giây từ lần bấm CUỐI tới lúc đủ 6 giây</td><td class="mono">1.5</td></tr>
+            <tr><td class="mono">last_subs_btn_clicked</td><td><span class="tag is-lost">is_lost</span></td><td>Tên nút subs bấm cuối</td><td class="mono">"subs_btn_buy_yearly"</td></tr>
+            <tr><td class="mono">n_clicks_buy_weekly</td><td><span class="tag is-lost">is_lost</span></td><td>Số lần bấm riêng nút <code>subs_btn_buy_weekly</code></td><td class="mono">0</td></tr>
+            <tr><td class="mono">n_clicks_buy_weekly_trial</td><td><span class="tag is-lost">is_lost</span></td><td>Số lần bấm riêng nút <code>subs_btn_buy_weekly_trial</code></td><td class="mono">1</td></tr>
+            <tr><td class="mono">n_clicks_buy_yearly</td><td><span class="tag is-lost">is_lost</span></td><td>Số lần bấm riêng nút <code>subs_btn_buy_yearly</code></td><td class="mono">0</td></tr>
+            <tr><td class="mono">n_clicks_buy_yearly_trial</td><td><span class="tag is-lost">is_lost</span></td><td>Số lần bấm riêng nút <code>subs_btn_buy_yearly_trial</code></td><td class="mono">0</td></tr>
+            <tr><td class="mono">n_clicks_restore</td><td><span class="tag is-lost">is_lost</span></td><td>Số lần bấm riêng nút <code>subs_btn_restore</code></td><td class="mono">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px; margin-top:8px; color:var(--ink-muted)">Sentinel <code>−1</code> = "chưa từng xảy ra" cho các field đo số-giây-tới-sự-kiện (khác 0, vì 0 nghĩa là xảy ra ngay lập tức).</p>
+    </div>
+  </section>
+
+  <section id="sec-02">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Timeline chấm điểm</h2></div>
+    <div class="sec-body">
+      <div class="panel" style="max-width:640px">
+        <div class="timeline">
+          <div class="tl-row"><div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-title">ob_done — hoàn tất onboarding</div>
+              <div class="tl-desc">Chốt 14 giá trị tĩnh (mục 03). Chưa chấm điểm gì.</div></div></div>
+          <div class="tl-row"><div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-title">t = 0s — vào màn subs lần đầu</div>
+              <div class="tl-desc">Bắt đầu tính 9 giá trị hành vi (mục 03). Nút Close giữ mờ.</div></div></div>
+          <div class="tl-row"><div class="tl-rail"><div class="tl-dot" style="background:var(--good)"></div></div>
+            <div class="tl-body"><div class="tl-title">t = 6s — chấm CẢ 2 MODEL, 1 lần duy nhất</div>
+              <div class="tl-desc">Áp quy tắc mục 01. Show/giữ mờ. Không chấm lại sau đó.</div></div></div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <span class="callout-mark">i</span>
+        <div><code>ob_done</code> = thời điểm dữ liệu train ghi nhận <code>onboarding_step</code> có <code>ep_step_name='settings'</code>, <code>ep_completed='1'</code> — tức bước cuối onboarding hoàn tất, ngay trước khi chuyển sang màn subs.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-03">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Cách tính từng field (đối chiếu ClickHouse lúc train)</h2></div>
+    <div class="sec-body">
+      <p>Cột <strong>Dùng cho</strong>: <span class="tag is-lost">is_lost</span> · <span class="tag will-pay">will_pay</span> · <span class="tag both">cả 2</span>. Mốc thời gian trong dữ liệu train tính bằng micro-giây (chia 1.000.000 ra giây).</p>
+
+      <div class="panel">
+        <div class="panel-label">Các mốc thời gian (<code>_ts</code>) mọi công thức dưới đây đều dựa vào</div>
+        <div class="table-scroll" style="margin-top:2px">
+          <table>
+            <thead><tr><th>Tên</th><th>Ý nghĩa</th><th>Xác định bằng (ClickHouse)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">first_open_ts</td><td>Thời điểm app được mở lần đầu tiên (lúc cài đặt)</td><td><code>event_timestamp</code> của <code>event_name='first_open'</code></td></tr>
+              <tr><td class="mono">ob_done_ts</td><td>Thời điểm hoàn tất bước cuối cùng của onboarding</td><td><code>MIN(event_timestamp)</code> của <code>onboarding_step</code> có <code>ep_step_name='settings'</code>, <code>ep_completed='1'</code></td></tr>
+              <tr><td class="mono">permission_ts</td><td>Thời điểm ĐẾN bước xin quyền trong onboarding (lần đầu tiên)</td><td><code>MIN(event_timestamp)</code> của <code>onboarding_step</code> có <code>ep_step_name='permission'</code></td></tr>
+              <tr><td class="mono">entry_ts</td><td>Thời điểm user vào màn subs LẦN ĐẦU TIÊN trong TOÀN BỘ lịch sử — không phải theo từng lượt quay lại. Model chỉ chấm điểm 1 lần duy nhất tại lần đầu tiên này; nếu user rời màn subs rồi quay lại sau, KHÔNG tính lại <code>entry_ts</code> mới.</td><td><code>MIN(event_timestamp)</code> của mọi bản ghi có <code>up_screen_open='subs'</code>, gộp theo <code>user_pseudo_id</code></td></tr>
+              <tr><td class="mono">checkpoint_ts</td><td>Mốc chấm điểm — đúng lúc đủ 6 giây kể từ khi vào màn subs</td><td><code>entry_ts + 6 giây</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 style="margin-top:18px">A — 14 field tĩnh (điều kiện: <code>event_timestamp ≤ ob_done_ts</code>)</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Field</th><th>Dùng cho</th><th>Công thức (ClickHouse)</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">onboarding_duration_sec</td><td><span class="tag both">cả 2</span></td><td><code>(ob_done_ts − first_open_ts) / 1e6</code></td></tr>
+            <tr><td class="mono">n_user_engagement_events</td><td><span class="tag both">cả 2</span></td><td>Đếm <code>event_name='user_engagement'</code></td></tr>
+            <tr><td class="mono">total_engagement_ms</td><td><span class="tag is-lost">is_lost</span></td><td><code>SUM(engagement_time)</code> của MỌI event (không lọc tên)</td></tr>
+            <tr><td class="mono">time_on_permission_sec</td><td><span class="tag both">cả 2</span></td><td><code>permission_ts</code> = MIN(event_timestamp) của <code>onboarding_step</code> có <code>ep_step_name='permission'</code>; kết quả = <code>(ob_done_ts − permission_ts)/1e6</code>. Không có → <strong>−1</strong>.</td></tr>
+            <tr><td class="mono">ios_major_version</td><td><span class="tag is-lost">is_lost</span></td><td>Số phiên bản chính, parse từ <code>device.operating_system_version</code> (VD "iOS 17.4" → 17)</td></tr>
+            <tr><td class="mono">device_generation</td><td><span class="tag both">cả 2</span></td><td>Parse từ <code>device.mobile_os_hardware_model</code> dạng <code>iPhoneX,Y</code> → lấy X (VD iPhone15,3 → 15)</td></tr>
+            <tr><td class="mono">is_pro_model</td><td><span class="tag both">cả 2</span></td><td>1 nếu <code>mobile_os_hardware_model</code> thuộc danh sách 17 mã ở mục 03.B</td></tr>
+            <tr><td class="mono">is_high_end_device</td><td><span class="tag both">cả 2</span></td><td><code>device_generation ≥ 14</code> → 1</td></tr>
+            <tr><td class="mono">has_clicked_any_button</td><td><span class="tag both">cả 2</span></td><td>1 nếu có <code>event_name='click_btn_ev'</code>, <code>ep_click_btn_ev_name != ''</code></td></tr>
+            <tr><td class="mono">att_status</td><td><span class="tag both">cả 2</span></td><td><code>argMax(ep_att_value, event_timestamp)</code> với <code>ep_att_value != ''</code>. Không có → <code>"not_resolved"</code></td></tr>
+            <tr><td class="mono">permission_status</td><td><span class="tag both">cả 2</span></td><td><code>argMax(up_allow_permission, event_timestamp)</code> với <code>!= ''</code>. Không có → <code>"none"</code></td></tr>
+            <tr><td class="mono">last_clicked_button</td><td><span class="tag is-lost">is_lost</span></td><td><code>argMax(ep_click_btn_ev_name, event_timestamp)</code> của <code>click_btn_ev</code>. Không có → <code>"none"</code></td></tr>
+            <tr><td class="mono">language_tier</td><td><span class="tag is-lost">is_lost</span></td><td>Tra bảng từ <code>device.language</code> — mục 05.A</td></tr>
+            <tr><td class="mono">continent_bucket</td><td><span class="tag both">cả 2</span></td><td>Tra bảng từ <code>geo.sub_continent</code> — mục 05.B</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:18px">B — 17 mã <code>is_pro_model</code></h3>
+      <div class="formula">iPhone11,4 · iPhone11,6 · iPhone12,3 · iPhone12,5 · iPhone13,3 · iPhone13,4
+iPhone14,2 · iPhone14,3 · iPhone14,8 · iPhone15,2 · iPhone15,3 · iPhone15,5
+iPhone16,1 · iPhone16,2 · iPhone17,1 · iPhone17,2 · iPhone17,4</div>
+
+      <h3 style="margin-top:18px; max-width:none; text-wrap:pretty">C — 9 field hành vi (điều kiện: <code>event_timestamp BETWEEN entry_ts AND checkpoint_ts</code>, event_name='click_btn_ev', up_screen_open='subs', ep_click_btn_ev_name thuộc 5 tên nút subs)</h3>
+      <div class="formula">5 ten nut: subs_btn_buy_weekly · subs_btn_buy_weekly_trial · subs_btn_buy_yearly · subs_btn_buy_yearly_trial · subs_btn_restore</div>
+      <div class="table-scroll" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Field</th><th>Dùng cho</th><th>Công thức (ClickHouse)</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">n_subs_btn_clicks_so_far</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm số bản ghi thỏa điều kiện trên</td></tr>
+            <tr><td class="mono">n_subs_btn_clicks_6s</td><td><span class="tag will-pay">will_pay</span></td><td>Y hệt <code>n_subs_btn_clicks_so_far</code> — chỉ khác tên key khi tra <code>weights</code> will_pay</td></tr>
+            <tr><td class="mono">time_to_first_subs_click_sec</td><td><span class="tag is-lost">is_lost</span></td><td><code>(MIN(event_timestamp) − entry_ts) / 1e6</code>. Không có → <strong>−1</strong></td></tr>
+            <tr><td class="mono">sec_since_last_subs_click</td><td><span class="tag is-lost">is_lost</span></td><td><code>(checkpoint_ts − MAX(event_timestamp)) / 1e6</code>. Không có → <strong>−1</strong></td></tr>
+            <tr><td class="mono">last_subs_btn_clicked</td><td><span class="tag is-lost">is_lost</span></td><td><code>argMax(ep_click_btn_ev_name, event_timestamp)</code>. Không có → <code>"none"</code></td></tr>
+            <tr><td class="mono">n_clicks_buy_weekly</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm riêng bản ghi có <code>ep_click_btn_ev_name='subs_btn_buy_weekly'</code></td></tr>
+            <tr><td class="mono">n_clicks_buy_weekly_trial</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm riêng <code>'subs_btn_buy_weekly_trial'</code></td></tr>
+            <tr><td class="mono">n_clicks_buy_yearly</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm riêng <code>'subs_btn_buy_yearly'</code></td></tr>
+            <tr><td class="mono">n_clicks_buy_yearly_trial</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm riêng <code>'subs_btn_buy_yearly_trial'</code></td></tr>
+            <tr><td class="mono">n_clicks_restore</td><td><span class="tag is-lost">is_lost</span></td><td>Đếm riêng <code>'subs_btn_restore'</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top:14px">
+        <span class="callout-mark">i</span>
+        <div><code>ep_</code> = Event Property (tham số riêng của 1 sự kiện) · <code>up_</code> = User Property (thuộc tính dính theo user, "argMax" = lấy giá trị mới nhất) · nguồn: bảng <code>ios_weather10_ga4_staging_flat</code> (event) + <code>ios_weather10_ga4_raw</code> (riêng <code>geo.*</code>/<code>device.*</code>).</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-04">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Công thức chấm điểm</h2></div>
+    <div class="sec-body">
+      <p>File JSON (1 file/model): <code>{"intercept": ..., "numeric_mean": {...}, "numeric_std": {...}, "weights": {...}, "threshold": ...}</code>.</p>
+      <div class="formula">z = intercept
+  + Σ weight[ten_feature_so]  <span class="op">×</span>  (gia_tri <span class="op">−</span> numeric_mean[ten_feature])  <span class="op">/</span>  numeric_std[ten_feature]   <span class="cmt">// moi feature so</span>
+  + Σ weight["{ten_feature_phan_loai}_{gia_tri}"]                                            <span class="cmt">// 0 neu khong tim thay key</span>
+
+score = 1 <span class="op">/</span> (1 <span class="op">+</span> e<span class="op">^</span>−z)</div>
+
+      <div class="callout" style="margin-top:12px">
+        <span class="callout-mark">i</span>
+        <div>
+          <strong>Giải thích ngắn gọn:</strong> <code>z</code> bắt đầu từ 1 số cố định (<code>intercept</code>), rồi cộng dần "điểm đóng góp" của từng feature:
+          <ul style="margin:8px 0 0; padding-left:20px; font-size:13.5px">
+            <li><strong>Feature số</strong> (VD tuổi, số giây, số lần bấm): chuẩn hóa giá trị về cùng thang đo trước — lấy giá trị trừ đi mức trung bình (<code>numeric_mean</code>), chia cho độ lệch (<code>numeric_std</code>) — rồi nhân với trọng số (<code>weight</code>) của feature đó.</li>
+            <li><strong>Feature phân loại</strong> (VD trạng thái, tên nhóm): không cần chuẩn hóa — chỉ cần tra đúng cặp "tên field + giá trị" trong bảng <code>weights</code>, cộng thẳng số đó vào.</li>
+          </ul>
+          Cộng hết lại được <code>z</code>. Vì <code>z</code> có thể là số âm/dương bất kỳ, khó đọc thành "khả năng", nên đổi qua công thức sigmoid để ép về khoảng 0..1 — ra <code>score</code>, càng gần 1 càng chắc chắn "có", càng gần 0 càng chắc chắn "không".
+        </div>
+      </div>
+
+      <p style="margin-top:10px; font-size:13.5px">VD: <code>att_status = "denied"</code> → tra key <code>"att_status_denied"</code>. Không có → cộng 0.</p>
+
+      <h3 style="margin-top:20px">Hướng dẫn dùng 2 file JSON</h3>
+      <div class="panel">
+        <ol style="margin:0; padding-left:20px; font-size:13.5px; display:flex; flex-direction:column; gap:8px">
+          <li>2 file <code>is_lost_weights.json</code> / <code>will_pay_weights.json</code> — đúng model nào dùng file đó, không dùng lẫn.</li>
+          <li>Kéo cả 2 vào Xcode, add vào target app — file được đóng gói sẵn trong app, không cần tải mạng.</li>
+          <li>App khởi động → load qua <code>Bundle.main.url(forResource:withExtension:"json")</code>, khởi tạo <code>CloseScorer</code> (code bên dưới), dùng lại suốt vòng đời app.</li>
+          <li>Có bản train mới → chỉ thay 2 file, release app mới, không sửa code.</li>
+        </ol>
+      </div>
+
+      <h3 style="margin-top:20px">Code Swift viết sẵn</h3>
+      <div class="formula">import Foundation
+
+struct CloseModelWeights: Codable {
+    let intercept: Double
+    let numeric_mean: [String: Double]
+    let numeric_std: [String: Double]
+    let weights: [String: Double]
+    let threshold: Double
+}
+
+final class CloseScorer {
+    let model: CloseModelWeights
+
+    init(jsonFileURL: URL) throws {
+        let data = try Data(contentsOf: jsonFileURL)
+        self.model = try JSONDecoder().decode(CloseModelWeights.self, from: data)
+    }
+
+    func score(numericFeatures: [String: Double], categoricalFeatures: [String: String]) -> Double {
+        var z = model.intercept
+        for (name, value) in numericFeatures {
+            guard let w = model.weights[name],
+                  let mean = model.numeric_mean[name],
+                  let std = model.numeric_std[name],
+                  std != 0 else { continue }
+            z += w * (value - mean) / std
+        }
+        for (name, value) in categoricalFeatures {
+            if let w = model.weights["\(name)_\(value)"] { z += w }
+        }
+        return 1.0 / (1.0 + exp(-z))
+    }
+}
+
+let isLostScorer  = try CloseScorer(jsonFileURL: isLostJSONURL)
+let willPayScorer = try CloseScorer(jsonFileURL: willPayJSONURL)
+
+let isLostScore  = isLostScorer.score(numericFeatures: numericLost,  categoricalFeatures: categoricalLost)
+let willPayScore = willPayScorer.score(numericFeatures: numericPay,  categoricalFeatures: categoricalPay)
+
+let showCloseButton = (isLostScore >= isLostScorer.model.threshold)
+                    && (willPayScore < willPayScorer.model.threshold)</div>
+    </div>
+  </section>
+
+  <section id="sec-05">
+    <div class="sec-head"><span class="sec-num">05</span><h2>2 field cần tra bảng</h2></div>
+    <div class="sec-body">
+      <div class="panel">
+        <div class="panel-label">A — language_tier (từ device.language)</div>
+        <p style="margin:0 0 8px; font-size:13.5px">Lấy mã quốc gia cuối locale (VD "vi-vn" → VN), viết hoa, tra bảng dưới. Không khớp → "unknown".</p>
+        <div class="formula">high  = [US,CA,GB,IE,DE,FR,NL,BE,LU,AT,CH,DK,SE,NO,FI,IS,IT,ES,PT,GR,EE,LV,LT,SI,SK,CY,MT,
+         AU,NZ,JP,KR,SG,HK,TW,MO,IL,AE,SA,QA,KW,BH,OM]
+medium= [BR,MX,AR,CL,CO,PE,UY,CR,PA,DO,EC,CN,MY,TH,TR,RU,BY,KZ,PL,CZ,HU,RO,BG,HR,RS,ME,MK,
+         BA,AL,ZA,MU]
+low   = [VN,IN,ID,PH,KH,LA,MM,PK,BD,LK,NP,BT,MV,EG,MA,TN,DZ,JO,IQ,LB,UA,MD,GE,AM,AZ,UZ,
+         KG,TJ,TM,MN,BO,PY,GT,HN,SV,NI,VE,NG,KE,GH,TZ,UG]</div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">B — continent_bucket (từ geo.sub_continent)</div>
+        <div class="formula">Asia:     Southeast Asia, Southern Asia, Eastern Asia, Western Asia, Central Asia
+Europe:   Southern Europe, Western Europe, Eastern Europe, Northern Europe
+Americas: South America, Northern America, Central America, Caribbean
+Africa:   Western Africa, Northern Africa, Southern Africa, Eastern Africa, Middle Africa
+Oceania:  Australasia, Micronesian Region, Melanesia, Polynesia
+(khong khop) -> unknown</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-06">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Tóm tắt việc cần làm</h2></div>
+    <div class="sec-body">
+      <div class="panel">
+        <ul class="checklist">
+          <li>Đóng gói sẵn 2 file JSON trọng số (1 cho is_lost, 1 cho will_pay) vào app ngay khi build, không cần tải qua mạng — mục 04.</li>
+          <li>Lấy đúng 23 giá trị đầu vào, đúng công thức ở mục 03 — gồm 14 giá trị biết ngay khi xong onboarding, và 9 giá trị đo trong 6 giây đầu ở màn subs.</li>
+          <li>Với riêng 2 giá trị khó (nhóm ngôn ngữ, nhóm châu lục), tra đúng theo 2 bảng ở mục 05.</li>
+          <li>Dùng đoạn code Swift có sẵn ở mục 04 (không cần viết lại) để tính ra 2 điểm số từ dữ liệu đã có.</li>
+          <li>Đúng lúc đủ 6 giây kể từ khi vào màn subs: so 2 điểm số với ngưỡng tương ứng (lấy từ file JSON) để quyết định có nên hiện rõ nút hay không — mục 01.</li>
+          <li>Được phép → hiện rõ nút Close ngay lúc đó. Không được phép → giữ mờ như cũ, không tính lại lần nào nữa.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">river_subs_dismiss_fixed6s_islost.pkl</span>
+    <span class="mono">river_willpay_6s.pkl</span>
+    <span>·</span>
+    <span>Tham chiếu: báo cáo "Subs Close — Mốc 6s"</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  try{
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    if(!links.length || !sections.length) return;
+    var setActive = function(id){
+      links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+    };
+    var io = new IntersectionObserver(function(entries){
+      var visible = entries.filter(function(e){ return e.isIntersecting; });
+      if(visible.length){
+        visible.sort(function(a,b){ return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: '-72px 0px -70% 0px', threshold: 0 });
+    sections.forEach(function(s){ io.observe(s); });
+    setActive(sections[0].id);
+  }catch(e){}
+})();
+</script>

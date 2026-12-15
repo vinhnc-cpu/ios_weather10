@@ -1,0 +1,352 @@
+<title>D0 Dismiss-Button</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#eef2ef;
+    --surface:#ffffff;
+    --surface-2:#e5ebe6;
+    --ink:#16211d;
+    --ink-muted:#57645f;
+    --ink-faint:#8b968f;
+    --line:#d7ded9;
+    --accent:#a8660c;
+    --accent-ink:#7a4a08;
+    --good:#2e7d5b;
+    --good-bg:#e3f1e9;
+    --bad:#ac3d2c;
+    --bad-bg:#fbe9e5;
+    --code-bg:#f2f0e9;
+    --shadow: 0 1px 2px rgba(22,33,29,.06), 0 6px 20px rgba(22,33,29,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101613;
+      --surface:#161f1a;
+      --surface-2:#1d2721;
+      --ink:#e7ece8;
+      --ink-muted:#9aa89f;
+      --ink-faint:#657069;
+      --line:#2a352e;
+      --accent:#e2a03d;
+      --accent-ink:#f0ba66;
+      --good:#5fc78f;
+      --good-bg:#183025;
+      --bad:#e2846e;
+      --bad-bg:#341f1a;
+      --code-bg:#1c241f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101613;
+    --surface:#161f1a;
+    --surface-2:#1d2721;
+    --ink:#e7ece8;
+    --ink-muted:#9aa89f;
+    --ink-faint:#657069;
+    --line:#2a352e;
+    --accent:#e2a03d;
+    --accent-ink:#f0ba66;
+    --good:#5fc78f;
+    --good-bg:#183025;
+    --bad:#e2846e;
+    --bad-bg:#341f1a;
+    --code-bg:#1c241f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Serif', Georgia, 'Noto Serif', serif;
+    line-height:1.65;
+    padding:0 20px;
+    padding-block:48px;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+
+  h1,h2,h3,.mono,.eyebrow,.pill,th,.metaval{
+    font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  }
+  code,.tag{
+    font-family:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  }
+
+  h1,h2,h3{ text-wrap:balance; margin:0; }
+  p{ margin:0 0 1em; }
+  a{ color:var(--accent-ink); }
+
+  /* ── masthead ───────────────────────────────────────── */
+  .masthead{ margin-bottom:56px; }
+  .eyebrow{
+    font-size:12.5px; font-weight:600; letter-spacing:.11em; text-transform:uppercase;
+    color:var(--accent-ink); margin-bottom:14px;
+  }
+  h1.title{ font-size:clamp(32px,6vw,44px); font-weight:700; letter-spacing:-.01em; margin-bottom:10px; }
+  .subtitle{ font-size:17px; color:var(--ink-muted); margin-bottom:22px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:13px; color:var(--ink-muted); }
+  .meta-row .mono{ font-size:12.5px; }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+    padding:4px 11px; border-radius:100px; background:var(--good-bg); color:var(--good);
+    letter-spacing:.02em;
+  }
+  .pill::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  /* ── sections ───────────────────────────────────────── */
+  section{ margin-bottom:58px; }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:20px; }
+  .sec-num{
+    font-family:'IBM Plex Mono'; font-size:13px; color:var(--ink-faint); font-weight:500;
+    padding-top:3px; flex:none;
+  }
+  h2{ font-size:24px; font-weight:600; letter-spacing:-.005em; }
+  .sec-body{ padding-left:calc(13px + 14px + 0px); }
+  @media (max-width:520px){ .sec-body{ padding-left:0; } }
+
+  /* ── panels / cards ─────────────────────────────────── */
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:22px 24px; box-shadow:var(--shadow);
+  }
+  .panel + .panel{ margin-top:14px; }
+  .panel-label{
+    font-size:11.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-faint); margin-bottom:10px;
+  }
+
+  /* ── tables ─────────────────────────────────────────── */
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); }
+  table{ border-collapse:collapse; width:100%; min-width:520px; font-size:14px; }
+  th,td{ text-align:left; padding:11px 16px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); background:var(--surface-2); }
+  tr:last-child td{ border-bottom:none; }
+  td.mono, td .mono{ font-size:13px; }
+  .num{ font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .tag{
+    display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:5px;
+    background:var(--surface-2); color:var(--ink-muted); font-weight:500;
+  }
+  .tag.new{ background:var(--good-bg); color:var(--good); }
+
+  /* ── timeline ────────────────────────────────────────── */
+  .timeline{ display:flex; flex-direction:column; gap:0; }
+  .tl-row{ display:flex; gap:16px; }
+  .tl-rail{ flex:none; width:20px; display:flex; flex-direction:column; align-items:center; }
+  .tl-dot{ width:11px; height:11px; border-radius:50%; background:var(--accent); margin-top:5px; flex:none; }
+  .tl-line{ flex:1; width:2px; background:var(--line); margin:2px 0; }
+  .tl-body{ padding-bottom:22px; }
+  .tl-row:last-child .tl-body{ padding-bottom:0; }
+  .tl-title{ font-family:'IBM Plex Sans'; font-weight:600; font-size:14.5px; margin-bottom:3px; }
+  .tl-desc{ font-size:13.5px; color:var(--ink-muted); max-width:52ch; }
+
+  /* ── decision rule box ──────────────────────────────── */
+  .rule-box{
+    display:flex; flex-direction:column; gap:10px; background:var(--surface);
+    border:1px solid var(--line); border-radius:10px; padding:20px 22px; box-shadow:var(--shadow);
+  }
+  .rule-line{ display:flex; align-items:center; gap:10px; font-size:14px; flex-wrap:wrap; }
+  .rule-and{ font-family:'IBM Plex Mono'; font-size:12px; font-weight:600; color:var(--ink-faint); letter-spacing:.06em; }
+  .cond{
+    font-family:'IBM Plex Mono'; font-size:13px; padding:6px 12px; border-radius:7px;
+    background:var(--code-bg); border:1px solid var(--line);
+  }
+  .formula{
+    font-family:'IBM Plex Mono'; font-size:13px; line-height:1.8; white-space:pre-wrap;
+    padding:14px 16px; border-radius:8px; background:var(--code-bg); border:1px solid var(--line);
+    color:var(--ink); overflow-x:auto;
+  }
+  .formula .op{ color:var(--ink-faint); }
+
+  footer{
+    margin-top:70px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--ink-faint); display:flex; flex-wrap:wrap; gap:8px 18px;
+  }
+  footer .mono{ font-size:12px; }
+</style>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">Báo cáo mô hình · Purchase Prediction Pipeline</div>
+    <h1 class="title">D0 Dismiss-Button</h1>
+    <p class="subtitle">Mô hình quyết định — theo thời gian thực — có nên làm rõ nút tắt paywall (dismiss) trên màn hình trả phí ngày cài đặt (D0) cho từng user, dựa trên hành vi thật của họ.</p>
+    <div class="meta-row">
+      <span class="pill">Đang chạy — production</span>
+      <span class="mono">river_d0_dismiss_v1</span>
+      <span>·</span>
+      <span>Cập nhật 2026-09-18 — is_lost chấm điểm lặp mỗi 2 giây</span>
+      <span>·</span>
+      <span>58,228 user · 180 ngày dữ liệu</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>19 đặc trưng đầu vào</h2></div>
+    <div class="sec-body">
+      <p>16 đặc trưng gốc đều tính được <strong>trước khi</strong> paywall hiện lần đầu (tại thời điểm <span class="mono" style="font-size:13px">ob_done</span> — hoàn tất onboarding), dùng chung cho cả 2 điểm số (is_lost, will_pay). 3 đặc trưng bổ sung đến từ hành vi bấm nút <strong>sau khi</strong> paywall đã hiện — <strong>chỉ dùng cho is_lost</strong>, cập nhật liên tục mỗi 2 giây, không còn cố định trong 1 cửa sổ 10 giây như trước — xem mục 03.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Đặc trưng</th><th>Kiểu</th><th>Ý nghĩa</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">onboarding_duration_sec</td><td><span class="tag">số</span></td><td>Thời gian hoàn tất onboarding (giây)</td></tr>
+            <tr><td class="mono">n_user_engagement_events</td><td><span class="tag">số</span></td><td>Số sự kiện tương tác trước ob_done</td></tr>
+            <tr><td class="mono">total_engagement_ms</td><td><span class="tag">số</span></td><td>Tổng thời gian foreground (ms)</td></tr>
+            <tr><td class="mono">time_on_permission_sec</td><td><span class="tag">số</span></td><td>Thời gian dừng ở màn xin quyền (−1 nếu chưa từng thấy)</td></tr>
+            <tr><td class="mono">ios_major_version</td><td><span class="tag">số</span></td><td>Phiên bản iOS</td></tr>
+            <tr><td class="mono">device_generation</td><td><span class="tag">số</span></td><td>Đời máy (mã hiệu Apple, tăng dần theo độ mới)</td></tr>
+            <tr><td class="mono">is_pro_model</td><td><span class="tag">nhị phân</span></td><td>Máy dòng Pro/Pro Max</td></tr>
+            <tr><td class="mono">is_high_end_device</td><td><span class="tag">nhị phân</span></td><td>Máy đời mới (≥ iPhone 14)</td></tr>
+            <tr><td class="mono">has_clicked_any_button</td><td><span class="tag">nhị phân</span></td><td>Đã bấm nút nào trước ob_done</td></tr>
+            <tr><td class="mono">att_status</td><td><span class="tag">phân loại</span></td><td>authorized / denied / restricted / notDetermined / not_resolved</td></tr>
+            <tr><td class="mono">acq_media_source</td><td><span class="tag">phân loại</span></td><td>organic / google / moloco / apple_search / tiktok / paid_other / unknown</td></tr>
+            <tr><td class="mono">sub_continent</td><td><span class="tag">phân loại</span></td><td>23 khu vực địa lý (geo.sub_continent)</td></tr>
+            <tr><td class="mono">market_tier</td><td><span class="tag">phân loại</span></td><td>high / medium / low / unknown — 115 quốc gia đã phân loại</td></tr>
+            <tr><td class="mono">last_clicked_button</td><td><span class="tag">phân loại</span></td><td>Nút cuối cùng đã bấm trước ob_done</td></tr>
+            <tr><td class="mono">permission_status</td><td><span class="tag">phân loại</span></td><td>noti_location / location / noti / none</td></tr>
+            <tr><td class="mono">language</td><td><span class="tag">phân loại</span></td><td>Locale đầy đủ của máy (vd. vi-vn) — 717 giá trị</td></tr>
+            <tr><td class="mono">n_subs_btn_clicks_so_far</td><td><span class="tag new">is_lost</span></td><td>Số lần bấm nút subs (bất kỳ nút nào trong 5 nút) tính đến thời điểm chấm điểm hiện tại — không giới hạn 10s, cộng dồn liên tục</td></tr>
+            <tr><td class="mono">time_to_first_subs_click_sec</td><td><span class="tag new">is_lost</span></td><td>Giây tính đến lần bấm đầu tiên (−1 nếu chưa bấm)</td></tr>
+            <tr><td class="mono">sec_since_last_subs_click</td><td><span class="tag new">is_lost</span></td><td>Số giây kể từ lần bấm cuối tính đến thời điểm chấm điểm hiện tại (−1 nếu chưa bấm) — tự tăng nếu user im lặng</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Quy tắc quyết định cuối</h2></div>
+    <div class="sec-body">
+      <div class="rule-box">
+        <div class="rule-line">
+          <span class="cond">is_lost_score ≥ 0.3970</span>
+          <span class="rule-and">AND</span>
+          <span class="cond">will_pay_score &lt; 0.3559</span>
+          <span class="rule-and">→</span>
+          <strong>làm nút dismiss rõ ràng hơn</strong>
+        </div>
+        <p style="margin:0; font-size:13.5px">Ngưỡng is_lost <span class="mono" style="font-size:12.5px">0.3970</span> chọn theo target-recall 80% — bắt được 80% user thật sự sẽ rời bỏ, chấp nhận làm rõ nút cho 74.9% tổng số lượt chấm điểm để đạt recall đó. Ngưỡng này được tính lại (2026-09-18) cùng với việc đổi is_lost từ 1 lần chấm cố định ở t=10s sang chấm điểm lặp mỗi 2 giây — xem mục 03. Ngưỡng will_pay (<span class="mono" style="font-size:12.5px">0.3559</span>) không đổi: chỉ dùng 16 đặc trưng tĩnh, tính 1 lần duy nhất, không cần lặp lại theo thời gian như is_lost.</p>
+        <p style="margin:0; font-size:13.5px; color:var(--ink-muted)"><strong>Kiểm chứng bằng mô phỏng vòng lặp thật</strong> (chấm điểm is_lost mỗi 2 giây, dừng ngay khi vượt ngưỡng hoặc hết dữ liệu visit) trên 805 visit test — <strong>672 visit (83.5%)</strong> bắt được điểm vượt ngưỡng trước khi visit kết thúc, trong đó 97.6% bắt được ngay tại checkpoint đầu tiên (t=0s, chỉ cần 16 đặc trưng tĩnh). Recall 86.2% (414/480 user thật sự rời bỏ được bắt đúng), Precision 61.6% (414 đúng / 258 làm rõ nhầm). Đây là kết quả của riêng is_lost-loop; ngưỡng will_pay được áp thêm phía trên, không đổi so với trước.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">Ngưỡng được tính ra sao (lúc train, không phải lúc chạy)</div>
+        <p style="margin:0 0 8px; font-size:13.5px">2 ngưỡng này không phải số cố định chọn tay — mỗi ngưỡng tính từ 1 công thức riêng, chạy 1 lần trên tập test lúc huấn luyện, rồi đóng gói cứng vào file model. Cả 2 đều tính <strong>một lần duy nhất lúc train</strong>, không tính lại lúc app chạy.</p>
+
+        <p style="margin:14px 0 6px; font-size:13.5px"><strong>Cả 2 ngưỡng, về bản chất toán học, chỉ là 1 khái niệm duy nhất: hàm phân vị (quantile function)</strong> — không có gì đặc thù của machine learning ở đây.</p>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--ink-muted)">Cho 1 mẫu số gồm n giá trị, sắp tăng dần thành dãy x<sub>1</sub> ≤ x<sub>2</sub> ≤ ... ≤ x<sub>n</sub>. Hàm phân vị thực nghiệm <span class="mono" style="font-size:12px">Q(p)</span>, với p trong khoảng 0 đến 1, là giá trị mà đúng p×100% dữ liệu nằm dưới nó (nội suy tuyến tính giữa 2 điểm lân cận khi vị trí tính ra không phải số nguyên — cách tính mặc định của numpy):</p>
+        <div class="formula">vị_trí = p × (n − 1) + 1
+Q(p)   = x[vị_trí dưới] + (phần lẻ) × (x[vị_trí trên] − x[vị_trí dưới])</div>
+        <p style="margin:8px 0 14px; font-size:13px; color:var(--ink-muted)">Đây là định nghĩa thống kê thuần túy (thống kê thứ tự / order statistics) — dùng để tìm "trung vị", "tứ phân vị" v.v., không riêng gì cho model.</p>
+
+        <p style="margin:0 0 6px; font-size:13.5px"><strong>will_pay = Q(0.85)</strong> tính trên TOÀN BỘ điểm số của mọi user trong tập test (2,564 user, chấm 1 lần/user) — phân vị thứ 85. Vì muốn loại đúng 15% điểm cao nhất, nên 85% còn lại phải nằm dưới ngưỡng.</p>
+        <p style="margin:0 0 14px; font-size:13.5px"><strong>is_lost = Q(0.20)</strong> tính trên điểm số CHỈ của tập con <strong>dòng chấm điểm</strong> có nhãn thật = 1 (thật sự rời bỏ) — phân vị thứ 20 <em>của riêng tập con đó</em>. Vì is_lost giờ chấm lặp mỗi 2 giây, đơn vị tính không còn là "1 user" mà là "1 dòng chấm điểm" (mỗi visit sinh nhiều dòng, mỗi checkpoint 1 dòng) — tập test có 8,659 dòng như vậy (54.21% mang nhãn thật=1). Vì muốn 80% các dòng nhãn thật=1 nằm TRÊN ngưỡng, nên chỉ 20% (thấp nhất) trong nhóm đó được phép nằm dưới.</p>
+        <p style="margin:0; font-size:13px; color:var(--ink-muted)">Nói gọn: <strong>will_pay lấy phân vị trên toàn bộ mẫu (1 dòng/user, chấm 1 lần); is_lost lấy phân vị trên 1 tập con đã lọc theo nhãn thật (=1), đơn vị là dòng chấm điểm vì is_lost chấm lặp lại</strong> — cùng 1 công thức <span class="mono" style="font-size:12px">Q(p)</span>, chỉ khác tập dữ liệu đưa vào, mức p, và đơn vị đếm. Q(0.20) trên 4,695 dòng nhãn thật=1 (trong 8,659 dòng test) = <strong>0.3970</strong>; Q(0.85) của toàn bộ 2,564 điểm will_pay = <strong>0.3559</strong>.</p>
+
+        <p style="margin:16px 0 6px; font-size:13.5px"><strong>Cách code thực tế tính (tương đương phép toán trên, viết theo kiểu thuật toán):</strong></p>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--ink-muted)"><span class="mono" style="font-size:12px">điểm_i</span> = con số model <strong>dự đoán</strong> cho dòng chấm điểm thứ i (0 đến 1) — với is_lost, mỗi dòng là 1 lần chấm ở 1 checkpoint (0s, 2s, 4s,...) của 1 visit, không phải 1 user. <span class="mono" style="font-size:12px">nhãn_thật_i</span> = <strong>thực tế đã xảy ra</strong> với visit đó (1 = thật sự đã rời bỏ, 0 = thật sự vẫn quay lại) — giống nhau cho mọi dòng của cùng 1 visit, lấy từ dữ liệu thật, không phải model đoán. Chỉ số i chạy qua từng dòng chấm điểm trong tập test.</p>
+        <div class="formula">is_lost — target-recall 80%:
+  Bước 1: Sắp toàn bộ (điểm_i, nhãn_thật_i) theo điểm GIẢM DẦN
+  Bước 2: n_pos = tổng số dòng có nhãn_thật_i = 1 trong tập test
+  Bước 3: caught = 0
+          với mỗi dòng theo thứ tự đã sắp:
+              nếu nhãn_thật_i == 1: caught += 1
+              recall = caught / n_pos
+              nếu recall ≥ 80%: NGƯỠNG = điểm_i, dừng lại
+
+will_pay — loại top 15%:
+  NGƯỠNG = percentile(toàn bộ điểm will_pay, 100 − 15)   <span class="op">// numpy.percentile</span></div>
+        <p style="margin:8px 0 0; font-size:13px; color:var(--ink-muted)">Đi từ điểm cao xuống thấp và dừng khi "bắt đủ 80% nhãn thật=1" cho ra ĐÚNG cùng 1 giá trị với Q(0.20) tính trên tập con nhãn=1 — 2 cách diễn đạt của cùng 1 phép toán, không phải 2 công thức khác nhau.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Thời điểm quyết định đã thay đổi</h2></div>
+    <div class="sec-body">
+      <p>2026-09-18: bỏ mốc chấm điểm cố định 10 giây — is_lost giờ chấm điểm <strong>lặp lại mỗi 2 giây</strong>, cho đến khi vượt ngưỡng (làm rõ nút) hoặc user tự rời màn subs (không còn cơ hội). will_pay không cần lặp — chỉ 16 đặc trưng tĩnh, tính 1 lần là đủ.</p>
+      <div class="panel" style="max-width:620px">
+        <div class="timeline">
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body">
+              <div class="tl-title">ob_done — hoàn tất onboarding</div>
+              <div class="tl-desc">16 đặc trưng tĩnh đã sẵn sàng. Chấm will_pay ngay tại đây, 1 lần duy nhất — không đổi theo thời gian sau đó.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot" style="background:var(--good)"></div><div class="tl-line"></div></div>
+            <div class="tl-body">
+              <div class="tl-title">t = 0s — paywall subs hiện lần đầu</div>
+              <div class="tl-desc">Chấm is_lost lần đầu, chỉ với 16 đặc trưng tĩnh (chưa có hành vi bấm nút gì) — trong mô phỏng thực tế, <strong>97.6%</strong> trường hợp bắt đúng đã xảy ra ngay tại đây. Vượt ngưỡng AND will_pay đạt điều kiện → làm rõ nút ngay. Chưa vượt → giữ mờ, tiếp tục vòng lặp.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot" style="background:var(--good)"></div><div class="tl-line"></div></div>
+            <div class="tl-body">
+              <div class="tl-title">t = 2s, 4s, 6s, ... — lặp lại mỗi 2 giây</div>
+              <div class="tl-desc">Cập nhật 3 đặc trưng hành vi (số lần bấm, thời điểm bấm cuối...) tính đến thời điểm hiện tại, chấm lại is_lost. Vượt ngưỡng ở checkpoint bất kỳ → làm rõ nút NGAY tại đó, dừng vòng lặp.</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-rail"><div class="tl-dot"></div></div>
+            <div class="tl-body">
+              <div class="tl-title">Vòng lặp kết thúc</div>
+              <div class="tl-desc">Kết thúc khi: (a) đã làm rõ nút — dừng, quyết định 1 chiều, không ẩn lại; hoặc (b) user rời màn subs trước khi vượt ngưỡng — cơ hội đã hết, không còn gì để làm rõ.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:10px; font-size:13.5px; color:var(--ink-muted)">Chọn nhịp lặp <strong>2 giây</strong> (không phải 1 giây): thử nghiệm với is_lost cho thấy nhịp 1 giây làm model học vẹt hành vi từng user cụ thể thay vì học quy luật chung (AUC train cao 0.83 nhưng AUC test rơi về gần random 0.52) — 2 giây là nhịp mịn nhất còn giữ được khả năng tổng quát hoá (AUC test ổn định quanh 0.59). Không cần chờ lâu hơn để "chắc ăn" — phân tích lead-time cho thấy AUC KHÔNG tăng theo thời gian chờ (giảm dần từ 0.695 ở checkpoint đầu xuống ~0.49 ở 45s) — quyết định sớm không hề kém chính xác hơn quyết định muộn.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Cách hoạt động khi model ở trong app</h2></div>
+    <div class="sec-body">
+      <p>Cả 2 model (River, hồi quy logistic tuyến tính) chạy <strong>hoàn toàn cục bộ trên máy user</strong> — không gọi API, không cần mạng, không có độ trễ round-trip.</p>
+
+      <div class="panel">
+        <div class="panel-label">1 — Đóng gói sẵn trong app</div>
+        <p style="margin:0; font-size:13.5px">Trọng số 2 model (is_lost, will_pay_7d) được xuất ra 2 file JSON nhỏ, bundle sẵn trong app lúc build — không tải về, không đồng bộ lúc chạy.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-label">2 — Theo dõi toàn bộ hành vi dùng app, cục bộ, không chỉ riêng nút subs</div>
+        <p style="margin:0 0 8px; font-size:13.5px">App tự đếm/ghi nhận liên tục xuyên suốt quá trình dùng app, không phải chỉ 1 hành động đơn lẻ:</p>
+        <p style="margin:0 0 6px; font-size:13.5px"><strong>Từ lúc mở app đến hết onboarding</strong> (dựng nên 16 giá trị này) — gồm cả giá trị <strong>tích lũy theo hành vi</strong> (số phiên, tổng thời gian tương tác, thời gian dừng ở màn xin quyền, có bấm nút nào không trong lúc onboarding) lẫn giá trị <strong>cố định sẵn có</strong> của máy/tài khoản (thiết bị, ngôn ngữ, nguồn cài đặt, khu vực địa lý).</p>
+        <p style="margin:0; font-size:13.5px"><strong>Từ lúc paywall subs hiện (t=0s), liên tục, không có điểm dừng cố định</strong> (dựng nên 3 giá trị hành vi bấm nút cho is_lost): mỗi lần user bấm 1 trong 5 nút subs — thời điểm bấm đầu tiên, thời điểm bấm gần nhất, tổng số lần bấm tính đến hiện tại. Không gửi gì lên server ở bước này.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-label">3 — Tính điểm ngay trên máy, lặp lại mỗi 2 giây</div>
+        <p style="margin:0 0 10px; font-size:13.5px">Tại mỗi lần chấm điểm (t=0s, 2s, 4s,... cho tới khi vượt ngưỡng hoặc user rời màn subs), app tự ráp 19 giá trị đặc trưng đã tích lũy được TỚI THỜI ĐIỂM ĐÓ (16 giá trị từ onboarding, không đổi + 3 giá trị hành vi bấm nút, cập nhật mỗi lần), rồi tính theo đúng công thức đã học sẵn trong file trọng số (không cần thư viện ML nào, chỉ vài phép cộng/nhân + 1 hàm sigmoid — tốn chưa tới 1 mili-giây mỗi lần chấm):</p>
+        <div class="formula">z = intercept
+  <span class="op">+</span> Σ weight[đặc_trưng_số] <span class="op">×</span> (giá_trị <span class="op">−</span> trung_bình) <span class="op">/</span> độ_lệch_chuẩn   <span class="op">// 12 đặc trưng số</span>
+  <span class="op">+</span> Σ weight["{cột}_{giá_trị}"]                                              <span class="op">// 7 đặc trưng phân loại, 0 nếu chưa từng gặp</span>
+
+score = 1 <span class="op">/</span> (1 <span class="op">+</span> e<span class="op">^</span>−z)</div>
+        <p style="margin:8px 0 0; font-size:13px; color:var(--ink-muted)">Đặc trưng phân loại (att_status, market_tier, language...) <strong>không</strong> chuẩn hoá theo trung bình/độ lệch chuẩn như đặc trưng số — mỗi giá trị cụ thể (vd. <span class="mono" style="font-size:12px">market_tier_medium</span>) có 1 trọng số riêng, cộng thẳng vào z nếu user đúng giá trị đó, ngược lại cộng 0.</p>
+        <p style="margin:10px 0 0; font-size:13.5px">will_pay chỉ tính 1 lần (lúc ob_done), giữ cố định cho cả visit. is_lost tính lại mỗi 2 giây với 2 bộ trọng số riêng, so với ngưỡng ở MỖI lần chấm: <span class="mono" style="font-size:12.5px">is_lost ≥ 0.3970 VÀ will_pay &lt; 0.3559</span> → làm rõ nút ngay tại checkpoint đó, dừng vòng lặp; chưa đạt → giữ mờ, chấm lại sau 2 giây.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-label">4 — An toàn khi có lỗi</div>
+        <p style="margin:0; font-size:13.5px">Thiếu file model, thiếu dữ liệu đặc trưng, hoặc bất kỳ lỗi nào khác → mặc định <strong>giữ nút ở trạng thái mờ</strong> (an toàn hơn cho doanh thu) thay vì tự ý làm rõ.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">build_d0_dismiss_dataset.py</span>
+    <span class="mono">train_d0_dismiss_river_model.py</span>
+    <span>(will_pay, 1 lần)</span>
+    <span>·</span>
+    <span class="mono">build_subs_dismiss_1s_dataset.py</span>
+    <span class="mono">train_subs_dismiss_1s_river_model.py</span>
+    <span>(is_lost, lặp mỗi 2s)</span>
+    <span>·</span>
+    <span>River 0.22.0 · dữ liệu 2026-06-20 → 2026-09-18</span>
+  </footer>
+
+</div>

@@ -1,0 +1,5 @@
+# dữ liệu user, không đưa lên git
+data/*.parquet
+__pycache__/
+*.pyc
+.env

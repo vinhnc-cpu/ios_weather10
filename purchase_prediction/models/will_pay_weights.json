@@ -1,0 +1,47 @@
+{
+  "intercept": -0.5706130752218173,
+  "numeric_mean": {
+    "device_generation": 13.50190114068441,
+    "has_clicked_any_button": 0.008555133079847906,
+    "time_on_permission_sec": 14.6941025095057,
+    "n_user_engagement_events": 2.8184410646387863,
+    "is_high_end_device": 0.5979087452471482,
+    "is_pro_model": 0.4572243346007604,
+    "onboarding_duration_sec": 21.853458659695807,
+    "n_subs_btn_clicks_6s": 0.5979087452471487
+  },
+  "numeric_std": {
+    "device_generation": 4.037725637636563,
+    "has_clicked_any_button": 0.09209746347122706,
+    "time_on_permission_sec": 14.025148526006074,
+    "n_user_engagement_events": 1.0365571868737888,
+    "is_high_end_device": 0.4903201786630129,
+    "is_pro_model": 0.4981668821285216,
+    "onboarding_duration_sec": 26.413448619030582,
+    "n_subs_btn_clicks_6s": 0.8033410504783115
+  },
+  "weights": {
+    "permission_status_noti_location": -0.1517041253493119,
+    "continent_bucket_Asia": -0.4027139359655536,
+    "att_status_authorized": -0.1372234666978779,
+    "device_generation": 0.4077358584560401,
+    "has_clicked_any_button": -0.08992416074818498,
+    "time_on_permission_sec": 0.05043596772499268,
+    "n_user_engagement_events": -0.03953714450508754,
+    "is_high_end_device": 0.3919407570396439,
+    "is_pro_model": 0.059480353529624816,
+    "onboarding_duration_sec": -0.02642555545863789,
+    "n_subs_btn_clicks_6s": -0.13639678829712648,
+    "permission_status_none": -0.256085957470799,
+    "att_status_not_resolved": -0.15659883437077043,
+    "continent_bucket_Europe": -0.24574582337579784,
+    "att_status_denied": -0.23624918650211654,
+    "continent_bucket_Americas": 0.1375849929486781,
+    "att_status_restricted": -0.04002841006765884,
+    "continent_bucket_Africa": -0.06373610905612477,
+    "permission_status_noti": -0.15641530008123183,
+    "continent_bucket_Oceania": 0.004510977810374706,
+    "permission_status_location": -0.005894514737081141
+  },
+  "threshold": 0.3862676468150427
+}
