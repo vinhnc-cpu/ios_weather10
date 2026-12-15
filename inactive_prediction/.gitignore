@@ -1,0 +1,6 @@
+# du lieu user, khong dua len git
+data/
+*.parquet
+__pycache__/
+*.pyc
+.env
